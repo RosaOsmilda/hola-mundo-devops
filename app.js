@@ -1,22 +1,29 @@
-const express = require('express');
+const request = require('supertest');
+const app = require('../app');
 
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-app.get('/', (req, res) => {
-  res.status(200).json({ mensaje: 'Hola Mundo' });
-});
-
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok' });
-});
-
-// Solo levantamos el servidor si este archivo se ejecuta directamente
-// (evita que el test unitario abra un puerto real)
-if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Servidor escuchando en el puerto ${PORT}`);
+describe('GET /', () => {
+  it('debe responder con status 200 y una página HTML con "Hola Mundo"', async () => {
+    const res = await request(app).get('/');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toMatch(/html/);
+    expect(res.text).toContain('Hola Mundo');
   });
-}
+});
 
-module.exports = app;
+describe('GET /api', () => {
+  it('debe responder con status 200 y el mensaje "Hola Mundo" en JSON', async () => {
+    const res = await request(app).get('/api');
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toHaveProperty('mensaje', 'Hola Mundo');
+  });
+});
+
+describe('GET /health', () => {
+  it('debe responder con status 200 y status "ok"', async () => {
+    const res = await request(app).get('/health');
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toHaveProperty('status', 'ok');
+  });
+});
+
+
